@@ -27,7 +27,7 @@ def startup_db():
 
 class ItemSchema(BaseModel):
     material_name: str = Field(..., example="Pani Puri Box (200 Puris)")
-    quantity: int = Field(..., gt=0, example=2)
+    quantity: int = Field(..., gt=0, example=1)
 
 class OrderCreateSchema(BaseModel):
     name: str = Field(..., min_length=2, example="Rajesh Kumar")
@@ -64,7 +64,7 @@ def create_order(order_data: OrderCreateSchema, db: Session = Depends(database.g
     """
     if not order_data.items:
         raise HTTPException(
-            status_code=400, 
+            status_code=400,
             detail="Order must contain at least one material item."
         )
 
