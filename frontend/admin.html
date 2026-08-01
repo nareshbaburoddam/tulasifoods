@@ -3,135 +3,299 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tulasi Foods - Admin GUI Dashboard</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <title>Tulasi Foods — Admin GUI Dashboard</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f4f6f9;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            color: #1e293b;
+        }
+        .navbar-custom {
+            background-color: #0b1325;
+            padding: 16px 32px;
+        }
+        .brand-logo {
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 1.25rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .stat-card {
+            background: #ffffff;
+            border-radius: 8px;
+            padding: 24px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            height: 100%;
+        }
+        .stat-label {
+            font-size: 0.85rem;
+            font-weight: 600;
+            color: #64748b;
+            margin-bottom: 8px;
+        }
+        .stat-value {
+            font-size: 1.85rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        .content-card {
+            background: #ffffff;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+            padding: 24px;
+            margin-top: 24px;
+        }
+        .item-pill {
+            background-color: #f1f5f9;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            padding: 4px 8px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            color: #334155;
+            display: inline-block;
+            margin: 2px 0;
+        }
+        .status-select {
+            font-size: 0.82rem;
+            font-weight: 600;
+            border-radius: 6px;
+            padding: 4px 8px;
+            cursor: pointer;
+        }
+        .status-Pending {
+            background-color: #fef3c7;
+            color: #92400e;
+            border-color: #fde68a;
+        }
+        .status-Interested {
+            background-color: #dcfce7;
+            color: #166534;
+            border-color: #bbf7d0;
+        }
+        .status-Not-Interested {
+            background-color: #fee2e2;
+            color: #991b1b;
+            border-color: #fecaca;
+        }
+        .remarks-input {
+            font-size: 0.82rem;
+            border-radius: 6px;
+            padding: 4px 8px;
+        }
+        .table > :not(caption) > * > * {
+            padding: 12px 10px;
+            vertical-align: middle;
+        }
+    </style>
 </head>
-<body class="bg-slate-100 text-slate-800 font-sans">
+<body>
 
-    <header class="bg-slate-900 text-white py-4 px-6 shadow-lg flex justify-between items-center">
-        <div class="flex items-center space-x-3">
-            <i class="fa-solid fa-chart-line text-amber-500 text-2xl"></i>
-            <h1 class="text-xl font-bold tracking-wide">Tulasi Foods — Admin GUI</h1>
+    <nav class="navbar navbar-custom">
+        <div class="container-fluid d-flex justify-content-between align-items-center">
+            <div class="brand-logo">
+                <i class="fa-solid fa-chart-line text-warning"></i>
+                <span>Tulasi Foods — Admin GUI</span>
+            </div>
+            <button onclick="fetchOrders()" class="btn btn-warning btn-sm fw-bold px-3">
+                <i class="fa-solid fa-rotate me-1"></i> Refresh Data
+            </button>
         </div>
-        <button onclick="fetchOrders()" class="bg-amber-500 hover:bg-amber-600 text-slate-900 font-bold px-4 py-2 rounded text-sm transition">
-            <i class="fa-solid fa-rotate-right mr-1"></i> Refresh Data
-        </button>
-    </header>
+    </nav>
 
-    <main class="max-w-7xl mx-auto px-4 py-8">
-        <!-- Stats Bar -->
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <span class="text-slate-500 text-sm font-semibold">Total Customer Requests</span>
-                <p id="totalCount" class="text-3xl font-extrabold text-slate-900 mt-2">0</p>
+    <div class="container-fluid px-4 py-4">
+        <!-- Stats Summary -->
+        <div class="row g-4">
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Total Customer Requests</div>
+                    <div class="stat-value" id="totalRequests">0</div>
+                </div>
             </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <span class="text-slate-500 text-sm font-semibold">Latest Inquiry</span>
-                <p id="latestTime" class="text-sm font-semibold text-amber-600 mt-2">N/A</p>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">Latest Inquiry</div>
+                    <div class="stat-value text-primary fs-5" id="latestInquiryTime">—</div>
+                </div>
             </div>
-            <div class="bg-white p-6 rounded-xl shadow-sm border border-slate-200">
-                <span class="text-slate-500 text-sm font-semibold">System Status</span>
-                <p class="text-sm font-semibold text-emerald-600 mt-2 flex items-center">
-                    <span class="w-2.5 h-2.5 bg-emerald-500 rounded-full mr-2"></span> Database Online
-                </p>
+            <div class="col-md-4">
+                <div class="stat-card">
+                    <div class="stat-label">System Status</div>
+                    <div class="text-success fw-bold d-flex align-items-center gap-2 mt-2">
+                        <i class="fa-solid fa-circle fs-6"></i> Database Online
+                    </div>
+                </div>
             </div>
         </div>
 
         <!-- Orders Table -->
-        <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden">
-            <div class="p-6 border-b border-slate-200 flex justify-between items-center">
-                <h2 class="text-lg font-bold text-slate-900">Customer Purchase Requests</h2>
-                <input type="text" id="searchInput" onkeyup="filterOrders()" placeholder="Search by name, place or mobile..." class="px-4 py-2 border rounded-lg text-sm w-72 focus:outline-none focus:ring-2 focus:ring-amber-500">
+        <div class="content-card">
+            <div class="d-flex justify-content-between align-items-center mb-4">
+                <h5 class="fw-bold m-0">Customer Purchase Requests</h5>
+                <input type="text" id="searchInput" onkeyup="filterTable()" class="form-control form-control-sm w-25" placeholder="Search by name, place or mobile...">
             </div>
 
-            <div class="overflow-x-auto">
-                <table class="w-full text-left text-sm text-slate-600">
-                    <thead class="bg-slate-50 text-slate-700 font-semibold border-b border-slate-200">
-                        <tr>
-                            <th class="p-4">ID</th>
-                            <th class="p-4">Date &amp; Time</th>
-                            <th class="p-4">Customer Name</th>
-                            <th class="p-4">Mobile Number</th>
-                            <th class="p-4">Place / Location</th>
-                            <th class="p-4">Requested Materials &amp; Quantities</th>
+            <div class="table-responsive">
+                <table class="table table-hover align-middle" id="ordersTable">
+                    <thead class="table-light">
+                        <tr class="text-secondary small text-uppercase">
+                            <th style="width: 50px;">ID</th>
+                            <th>Date & Time</th>
+                            <th>Customer Name</th>
+                            <th>Mobile Number</th>
+                            <th>Place / Location</th>
+                            <th>Requested Materials & Quantities</th>
+                            <th style="width: 150px;">Status</th>
+                            <th style="width: 200px;">Remarks</th>
+                            <th style="width: 60px;" class="text-center">Action</th>
                         </tr>
                     </thead>
-                    <tbody id="ordersTableBody" class="divide-y divide-slate-100">
-                        <!-- Dynamic Rows -->
+                    <tbody id="ordersTableBody">
+                        <tr>
+                            <td colspan="9" class="text-center py-4 text-muted">Loading customer inquiries...</td>
+                        </tr>
                     </tbody>
                 </table>
             </div>
         </div>
-    </main>
+    </div>
 
     <script>
-        let allOrders = [];
+        const API_URL = "/api/admin/orders";
 
         async function fetchOrders() {
             try {
-                const res = await fetch("/api/admin/orders");
-                if (!res.ok) throw new Error("Failed to fetch orders");
-                
-                allOrders = await res.json();
-                renderOrders(allOrders);
-                
-                document.getElementById("totalCount").innerText = allOrders.length;
-                if (allOrders.length > 0) {
-                    const dt = new Date(allOrders[0].created_at);
-                    document.getElementById("latestTime").innerText = dt.toLocaleString();
-                }
+                const response = await fetch(API_URL);
+                const orders = await response.json();
+                renderTable(orders);
+                updateStats(orders);
             } catch (err) {
-                console.error(err);
-                document.getElementById("ordersTableBody").innerHTML = `
-                    <tr><td colspan="6" class="p-6 text-center text-red-500">Failed to load data from database.</td></tr>
-                `;
+                console.error("Error fetching orders:", err);
             }
         }
 
-        function renderOrders(orders) {
+        function updateStats(orders) {
+            document.getElementById("totalRequests").innerText = orders.length;
+            if (orders.length > 0) {
+                const latestDate = new Date(orders[0].created_at);
+                document.getElementById("latestInquiryTime").innerText = latestDate.toLocaleString();
+            } else {
+                document.getElementById("latestInquiryTime").innerText = "—";
+            }
+        }
+
+        function renderTable(orders) {
             const tbody = document.getElementById("ordersTableBody");
-            if (orders.length === 0) {
-                tbody.innerHTML = `<tr><td colspan="6" class="p-6 text-center text-slate-400">No purchase requests saved yet.</td></tr>`;
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="9" class="text-center py-4 text-muted">No records found.</td></tr>`;
                 return;
             }
 
             tbody.innerHTML = orders.map(order => {
-                const dateStr = new Date(order.created_at).toLocaleString();
-                const itemsList = order.items.map(i => 
-                    `<span class="inline-block bg-slate-100 text-slate-800 text-xs px-2.5 py-1 rounded border mr-1 mb-1 font-medium">
-                        ${i.material_name} <strong>x ${i.quantity}</strong>
-                    </span>`
-                ).join('');
+                const formattedDate = new Date(order.created_at).toLocaleString();
+                const itemsHtml = order.items.map(i => 
+                    `<div class="item-pill">${i.material_name} <strong>x ${i.quantity}</strong></div>`
+                ).join(" ");
+
+                const statusClass = order.status ? `status-${order.status.replace(/\s+/g, '-')}` : 'status-Pending';
 
                 return `
-                    <tr class="hover:bg-slate-50 transition">
-                        <td class="p-4 font-mono font-bold text-slate-500">#${order.id}</td>
-                        <td class="p-4 text-xs whitespace-nowrap">${dateStr}</td>
-                        <td class="p-4 font-semibold text-slate-900">${escapeHtml(order.name)}</td>
-                        <td class="p-4 font-mono text-amber-600 font-medium">${escapeHtml(order.mobile_number)}</td>
-                        <td class="p-4">${escapeHtml(order.place)}</td>
-                        <td class="p-4">${itemsList}</td>
+                    <tr id="row-${order.id}">
+                        <td class="fw-bold text-secondary">#${order.id}</td>
+                        <td class="small text-muted">${formattedDate}</td>
+                        <td class="fw-bold">${escapeHtml(order.name)}</td>
+                        <td class="text-warning fw-semibold">${escapeHtml(order.mobile_number)}</td>
+                        <td>${escapeHtml(order.place)}</td>
+                        <td>${itemsHtml}</td>
+                        <td>
+                            <select class="form-select form-select-sm status-select ${statusClass}" onchange="updateStatus(${order.id}, this)">
+                                <option value="Pending" ${order.status === 'Pending' ? 'selected' : ''}>Pending</option>
+                                <option value="Interested" ${order.status === 'Interested' ? 'selected' : ''}>Interested</option>
+                                <option value="Not Interested" ${order.status === 'Not Interested' ? 'selected' : ''}>Not Interested</option>
+                            </select>
+                        </td>
+                        <td>
+                            <input type="text" class="form-control form-control-sm remarks-input" 
+                                   value="${escapeHtml(order.remarks || '')}" 
+                                   placeholder="Add note..." 
+                                   onchange="updateRemarks(${order.id}, this.value)">
+                        </td>
+                        <td class="text-center">
+                            <button onclick="deleteOrder(${order.id})" class="btn btn-outline-danger btn-sm border-0" title="Delete Entry">
+                                <i class="fa-solid fa-trash-can"></i>
+                            </button>
+                        </td>
                     </tr>
                 `;
-            }).join('');
+            }).join("");
         }
 
-        function filterOrders() {
-            const query = document.getElementById("searchInput").value.toLowerCase();
-            const filtered = allOrders.filter(o => 
-                o.name.toLowerCase().includes(query) ||
-                o.mobile_number.toLowerCase().includes(query) ||
-                o.place.toLowerCase().includes(query)
-            );
-            renderOrders(filtered);
+        async function updateStatus(id, selectElement) {
+            const newStatus = selectElement.value;
+            selectElement.className = `form-select form-select-sm status-select status-${newStatus.replace(/\s+/g, '-')}`;
+            
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ status: newStatus })
+                });
+            } catch (err) {
+                alert("Failed to update status.");
+            }
         }
 
-        function escapeHtml(text) {
-            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        async function updateRemarks(id, remarksValue) {
+            try {
+                await fetch(`${API_URL}/${id}`, {
+                    method: 'PATCH',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ remarks: remarksValue })
+                });
+            } catch (err) {
+                alert("Failed to save remarks.");
+            }
         }
 
-        window.onload = fetchOrders;
+        async function deleteOrder(id) {
+            if (!confirm(`Are you sure you want to delete customer entry #${id}?`)) return;
+
+            try {
+                const res = await fetch(`${API_URL}/${id}`, { method: 'DELETE' });
+                if (res.ok) {
+                    fetchOrders();
+                } else {
+                    alert("Failed to delete entry.");
+                }
+            } catch (err) {
+                alert("Error deleting record.");
+            }
+        }
+
+        function filterTable() {
+            const filter = document.getElementById("searchInput").value.toLowerCase();
+            const rows = document.querySelectorAll("#ordersTableBody tr");
+            rows.forEach(row => {
+                const text = row.innerText.toLowerCase();
+                row.style.display = text.includes(filter) ? "" : "none";
+            });
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/[&<>"']/g, m => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#039;'
+            })[m]);
+        }
+
+        // Initial Load
+        fetchOrders();
     </script>
 </body>
 </html>
