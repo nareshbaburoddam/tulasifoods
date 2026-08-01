@@ -1,52 +1,54 @@
-import os
-from sqlalchemy import create_engine, Column, Integer, String, DateTime, ForeignKey
-from sqlalchemy.ext.declarative import declarative_base
-from sqlalchemy.orm import sessionmaker, relationship
+import enum
 from datetime import datetime
+from sqlalchemy import Column, Integer, String, Enum, DateTime, ForeignKey, Text, Float
+from sqlalchemy.orm import declarative_base
 
-DATABASE_URL = os.getenv(
-    "DATABASE_URL", 
-    "postgresql://postgres:postgres@postgres:5432/tulasi_foods_db"
-)
-
-engine = create_engine(DATABASE_URL)
-
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 Base = declarative_base()
 
+class UserRole(str, enum.Enum):
+    ADMIN = "admin"
+    READONLY = "readonly"
 
-class CustomerOrder(Base):
-    __tablename__ = "customer_orders"
+class User(Base):
+    __tablename__ = "users"
 
     id = Column(Integer, primary_key=True, index=True)
-    name = Column(String, nullable=False)
-    mobile_number = Column(String, nullable=False)
-    place = Column(String, nullable=False)
-    status = Column(String, default="Pending")  # "Pending", "Interested", "Not Interested"
-    remarks = Column(String, nullable=True, default="")
+    username = Column(String, unique=True, index=True, nullable=False)
+    hashed_password = Column(String, nullable=False, default="Admin@1234")
+    role = Column(String, default=UserRole.ADMIN, nullable=False)
     created_at = Column(DateTime, default=datetime.utcnow)
 
-    items = relationship("OrderItem", back_populates="order", cascade="all, delete-orphan")
-
-
-class OrderItem(Base):
-    __tablename__ = "order_items"
+class CustomerRequest(Base):
+    __tablename__ = "customer_requests"
 
     id = Column(Integer, primary_key=True, index=True)
-    order_id = Column(Integer, ForeignKey("customer_orders.id", ondelete="CASCADE"), nullable=False)
-    material_name = Column(String, nullable=False)
-    quantity = Column(Integer, default=1)
+    date_time = Column(DateTime, default=datetime.utcnow)
+    customer_name = Column(String, nullable=False)
+    mobile_number = Column(String, nullable=False)
+    location = Column(String, nullable=False)
+    requested_materials = Column(Text, nullable=False)
+    status = Column(String, default="Pending")
+    remarks = Column(Text, nullable=True)
 
-    order = relationship("CustomerOrder", back_populates="items")
+# ------------------------------------------------------------------------------
+# Legacy / Extended Models (Preserves Old Data Schema)
+# ------------------------------------------------------------------------------
+class RequestModel(Base):
+    __tablename__ = "requests"
 
+    id = Column(Integer, primary_key=True, index=True)
+    title = Column(String, index=True)
+    description = Column(Text, nullable=True)
+    created_at = Column(DateTime, default=datetime.utcnow)
 
-def init_db():
-    Base.metadata.create_all(bind=engine)
+class OrderModel(Base):
+    __tablename__ = "orders"
 
-
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+    id = Column(Integer, primary_key=True, index=True)
+    customer_name = Column(String, index=True, nullable=True)
+    customer_phone = Column(String, nullable=True)
+    delivery_address = Column(Text, nullable=True)
+    items = Column(Text, nullable=True)
+    total_amount = Column(Float, default=0.0)
+    status = Column(String, default="pending")
+    created_at = Column(DateTime, default=datetime.utcnow)
